@@ -1,0 +1,28 @@
+{
+  "chosen": 0,
+  "config": "sft_0.5b_schema_descriptions.yaml",
+  "compared": [
+    {
+      "questions": 918,
+      "ex_first": 0.3093681917211329,
+      "ex_second": 0.30392156862745096,
+      "difference": -0.0054466230936819175,
+      "difference_ci95": [
+        -0.026143790849673203,
+        0.015250544662309368
+      ],
+      "significant": false,
+      "only_first_correct": 54,
+      "only_second_correct": 49,
+      "difference_by_database": {
+        "books": -0.04040404040404041,
+        "craftbeer": -0.16666666666666666,
+        "european_football_1": 0.10526315789473684,
+        "image_and_language": 0.007194244604316547,
+        "mondial_geo": 0.006825938566552901,
+        "synthea": -0.02702702702702703,
+        "trains": 0.0
+      }
+    }
+  ]
+}

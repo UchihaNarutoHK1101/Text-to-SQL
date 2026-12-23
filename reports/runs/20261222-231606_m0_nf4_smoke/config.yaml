@@ -1,0 +1,12 @@
+name: m0_nf4
+model: Qwen/Qwen2.5-Coder-1.5B-Instruct
+adapter: null
+precision: nf4
+batch_size: 16
+max_new_tokens: 512
+do_sample: false
+repetition_penalty: 1.0
+prompt: generate
+schema_format:
+  descriptions: true
+  examples: true

@@ -1,0 +1,33 @@
+name: data
+seed: 42
+min_free_gb: 8.0
+tokenizer: Qwen/Qwen2.5-Coder-0.5B-Instruct
+download:
+  connections: 8
+  chunk_mb: 8
+sources:
+  dev:
+    url: https://bird-bench.oss-cn-beijing.aliyuncs.com/dev.zip
+    bytes: 346207293
+  train:
+    url: https://bird-bench.oss-cn-beijing.aliyuncs.com/train.zip
+    bytes: 8919543554
+execution:
+  timeout_s: 30.0
+  workers: 4
+  row_limit: 5000000      # Quá số này thì tính là lỗi, để truy vấn hỏng không chiếm hết RAM
+schemas:
+  example_values: 3
+  example_chars: 50
+  scan_rows: 100000       # Chỉ tìm giá trị mẫu trong từng này dòng đầu
+  short_description_chars: 80
+  token_budget: 2200
+max_seq_len: 3072         # Phải bằng train.max_seq_len trong configs/sft_*.yaml
+split:
+  val_databases: 7
+  val_fraction: 0.10
+  val_max_db_gb: 1.0
+  smoke_questions: 20
+  grpo_databases: 12
+  grpo_max_db_gb: 0.2
+  keep_max_gb: 5.0

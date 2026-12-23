@@ -1,0 +1,33 @@
+# M1: 1.5B, toàn bộ tập train
+name: sft_1.5b
+seed: 42
+model: Qwen/Qwen2.5-Coder-1.5B-Instruct
+precision: bf16
+prompt: generate_v2
+schema_format:
+  descriptions: true
+  examples: false
+lora:
+  r: 64
+  alpha: 128
+  dropout: 0.05
+  target_modules: all-linear
+train:
+  samples: null
+  max_seq_len: 3072
+  epochs: 3
+  learning_rate: 1.0e-4
+  warmup_ratio: 0.05
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  per_device_batch_size: 1
+  gradient_accumulation: 16
+  gradient_checkpointing: true
+  save_steps: 100
+select:
+  split: val
+  every_epoch_fraction: 0.5
+  stop_after_drops: 2
+  batch_size: 48
+  batch_tokens: 40000
+  max_new_tokens: 512

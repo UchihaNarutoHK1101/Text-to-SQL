@@ -1,0 +1,14 @@
+name: m0_a_names_v2
+model: Qwen/Qwen2.5-Coder-1.5B-Instruct
+adapter: null
+precision: bf16
+batch_size: 48
+batch_tokens: 52000
+max_new_tokens: 512
+do_sample: false
+repetition_penalty: 1.0
+stop_after_sql: true
+prompt: generate_v2
+schema_format:
+  descriptions: false
+  examples: false

@@ -1,0 +1,11 @@
+# Chuỗi chạy qua đêm: text2sql train night --config configs/night.yaml --folder runs/<tên>
+name: night
+small_base: eval/s0.yaml
+schema_trials:
+  - sft_0.5b_schema_descriptions.yaml
+  - sft_0.5b_schema_examples.yaml
+small: sft_0.5b.yaml
+large: sft_1.5b.yaml
+large_base_runs:
+  - runs/20261223-003452_m0_b_descriptions_v2_val
+  - runs/20261223-004209_m0_c_examples_v2_val

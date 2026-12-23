@@ -1,0 +1,46 @@
+# Do `text2sql data prepare` chọn bằng seed, chỉ dựa vào số câu và dung lượng database.
+# Đã cố định, không sửa tay. Database không có ở đây thuộc tập train.
+seed: 42
+val:
+- books
+- craftbeer
+- european_football_1
+- image_and_language
+- mondial_geo
+- synthea
+- trains
+grpo:
+- book_publishing_company
+- computer_student
+- disney
+- genes
+- human_resources
+- movie
+- movie_3
+- sales
+- simpson_episodes
+- social_media
+- video_games
+- works_cycles
+skipped: []
+smoke_ids:
+- train-1384
+- train-1389
+- train-1391
+- train-1448
+- train-1454
+- train-1463
+- train-1473
+- train-1501
+- train-2782
+- train-5920
+- train-5951
+- train-6102
+- train-7551
+- train-7597
+- train-8252
+- train-8290
+- train-8352
+- train-8356
+- train-8357
+- train-8857

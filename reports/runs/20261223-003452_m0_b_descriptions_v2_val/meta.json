@@ -1,0 +1,14 @@
+{
+  "name": "m0_b_descriptions_v2_val",
+  "git_commit": null,
+  "split": "val",
+  "seconds": 394.4,
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "model_revision": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
+  "adapter": null,
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "torch": "2.16.0+cu132",
+  "transformers": "5.27.1",
+  "peak_vram_mb": 5924,
+  "peak_vram_reserved_mb": 6144
+}

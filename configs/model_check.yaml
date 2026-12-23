@@ -1,0 +1,15 @@
+name: model_check
+model: Qwen/Qwen2.5-Coder-0.5B-Instruct
+max_new_tokens: 128
+download_gb: 1.0
+prompt: |
+  Write one SQLite SELECT query that answers the question. Output only one ```sql block.
+
+  Schema:
+  Table superhero
+    id INTEGER, primary key
+    superhero_name TEXT
+    height_cm INTEGER
+
+  Question:
+  Which superhero is the tallest?

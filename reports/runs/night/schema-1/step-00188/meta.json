@@ -1,0 +1,14 @@
+{
+  "name": "sft_0.5b_schema_examples_step188_val",
+  "git_commit": null,
+  "split": "val",
+  "seconds": 336.7,
+  "model": "Qwen/Qwen2.5-Coder-0.5B-Instruct",
+  "model_revision": "ea3f2471cf1b1f0db85067f1ef93848e38e88c25",
+  "adapter": "runs\\20261223_night\\schema-1-train\\checkpoints\\checkpoint-188",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "torch": "2.16.0+cu132",
+  "transformers": "5.27.1",
+  "peak_vram_mb": 2548,
+  "peak_vram_reserved_mb": 3912
+}

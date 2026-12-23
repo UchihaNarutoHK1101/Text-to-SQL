@@ -1,0 +1,12 @@
+# Chốt an toàn để việc chạy GPU không làm đơ máy. Đơn vị GB.
+vram_cap_gb: 7.0        # Trần VRAM của mỗi tiến trình, vượt thì báo lỗi thay vì tràn sang RAM
+start_vram_gb: 7.0      # Phải trống từng này mới bắt đầu
+start_ram_gb: 3.0
+run_ram_gb: 1.5         # Thấp hơn khi đang chạy thì lưu checkpoint rồi dừng
+start_commit_gb: 10.0   # Windows tính cả VRAM cấp phát vào mức này
+run_commit_gb: 3.0
+system_disk_gb: 5.0
+project_disk_gb: 8.0
+check_seconds: 10
+strikes: 3
+wait_minutes: 480       # Chờ chương trình khác trả GPU, không tự tắt chúng
