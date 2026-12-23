@@ -2,7 +2,7 @@
 
 Mỗi bước ghi kết quả vào <folder>/<bước>.json. Chạy lại lệnh thì bước đã xong được bỏ qua, bước
 dở đi tiếp từ checkpoint. Bước lỗi được thử lại hai lần, rồi ghi lại và chuyển sang bước không
-phụ thuộc nó.
+phụ thuộc nó. Dừng vì máy thiếu bộ nhớ không tính là lỗi: bước đó chờ máy rảnh rồi đi tiếp.
 """
 
 import sys
@@ -13,12 +13,14 @@ from datetime import datetime
 from pathlib import Path
 
 from text2sql.config import NightConfig, RunConfig, ScoringConfig, SftConfig, load_config
+from text2sql.guardrails import UnsafeError
 from text2sql.paths import PROJECT_ROOT
 from text2sql.report import compare_runs
 from text2sql.runs import append_line, read_json, write_json
 from text2sql.training.loop import Command, evaluate, run_command, train_and_select
 
 CONFIGS = PROJECT_ROOT / "configs"
+MAX_PAUSES = 50
 
 
 def keep_awake() -> None:
@@ -57,13 +59,21 @@ class Night:
         if path.exists():
             self.log(f"{name}: đã xong từ trước")
             return read_json(path)
-        for attempt in (1, 2, 3):
+        attempt, pauses = 1, 0
+        while attempt <= 3:
             started = time.monotonic()
             self.log(f"{name}: bắt đầu, lần {attempt}")
             try:
                 result = work()
+            except UnsafeError as error:
+                pauses += 1
+                self.log(f"{name}: tạm dừng lần {pauses}, {error}")
+                if pauses >= MAX_PAUSES:
+                    return None
+                continue
             except Exception:
                 self.log(f"{name}: lỗi\n{traceback.format_exc()}")
+                attempt += 1
                 continue
             write_json(path, result)
             self.log(f"{name}: xong sau {(time.monotonic() - started) / 60:.1f} phút")

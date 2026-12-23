@@ -18,6 +18,9 @@ from text2sql.paths import PROJECT_ROOT, free_gb
 GB = 1024**3
 
 
+UNSAFE_EXIT = 75  # Mã thoát để tiến trình cha biết đây là dừng an toàn, không phải lỗi
+
+
 class UnsafeError(RuntimeError):
     pass
 

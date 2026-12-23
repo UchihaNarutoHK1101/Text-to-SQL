@@ -19,6 +19,7 @@ from text2sql.config import (
 from text2sql.doctor import collect_report
 from text2sql.download import download
 from text2sql.evaluate import check_scorer, evaluate_run
+from text2sql.guardrails import UNSAFE_EXIT, UnsafeError
 from text2sql.model_check import generate_once
 from text2sql.paths import PROJECT_ROOT
 from text2sql.pipeline import (
@@ -266,5 +267,13 @@ def check_scorer_command(
     print_json(check_scorer(split, mode, workspace(), load_config(config, ScoringConfig)))
 
 
+def run_cli() -> None:
+    try:
+        app()
+    except UnsafeError as error:
+        print(error, flush=True)
+        sys.exit(UNSAFE_EXIT)
+
+
 if __name__ == "__main__":
-    app()
+    run_cli()

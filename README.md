@@ -2,7 +2,9 @@
 
 Fine-tune Qwen2.5-Coder cỡ nhỏ để viết SQL. Kế hoạch đầy đủ ở [PLAN.md](PLAN.md).
 
-**Trạng thái:** Phase 4 (SFT) đang dở. Bản 0.5B (S1) mới train tới bước 773/1.527, bản tốt nhất đúng 36,2% trên val, trước khi train là 13,7%. Bản 1.5B (M1) chưa train. Test chưa chạy. Cách train nằm trong [kế hoạch SFT](docs/sft_plan.md), phân tích trong [lab notes](docs/lab_notes.md), số gốc của từng lần chạy trong [reports/runs](reports/runs).
+**Trạng thái:** Phase 4 (SFT) còn thiếu lần train thử với 1.000 mẫu. Trên 918 câu val, 0.5B từ 13,7% lên 36,2%, 1.5B từ 33,1% lên 48,8%. Bản tốt nhất được chọn trên chính val; test chưa chạy. Cách train nằm trong [kế hoạch SFT](docs/sft_plan.md), phân tích trong [lab notes](docs/lab_notes.md), số gốc của từng lần chạy trong [reports/runs](reports/runs).
+
+![Điểm val và loss theo số epoch](reports/figures/sft_phase4.svg)
 
 ## Cài đặt (Windows, PowerShell)
 

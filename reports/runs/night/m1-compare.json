@@ -1,0 +1,22 @@
+{
+  "questions": 918,
+  "ex_first": 0.3311546840958606,
+  "ex_second": 0.4880174291938998,
+  "difference": 0.1568627450980392,
+  "difference_ci95": [
+    0.12527233115468409,
+    0.1906318082788671
+  ],
+  "significant": true,
+  "only_first_correct": 52,
+  "only_second_correct": 196,
+  "difference_by_database": {
+    "books": 0.29292929292929293,
+    "craftbeer": -0.5,
+    "european_football_1": 0.42105263157894735,
+    "image_and_language": 0.2517985611510791,
+    "mondial_geo": 0.040955631399317405,
+    "synthea": 0.07027027027027027,
+    "trains": 0.125
+  }
+}

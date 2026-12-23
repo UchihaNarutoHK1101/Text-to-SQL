@@ -16,6 +16,7 @@ import yaml
 
 from text2sql.config import RunConfig, SftConfig
 from text2sql.dataset import read_jsonl
+from text2sql.guardrails import UNSAFE_EXIT, UnsafeError
 from text2sql.paths import PROJECT_ROOT
 from text2sql.runs import create_run, read_json, write_json, write_run
 from text2sql.training.sft import latest_checkpoint, total_steps
@@ -33,12 +34,14 @@ def run_command(arguments: list[str]) -> None:
         "PYTHONUNBUFFERED": "1",
         "USE_HUB_KERNELS": "NO",
     }
-    subprocess.run(
+    done = subprocess.run(
         [sys.executable, "-m", "text2sql.cli", *arguments],
         cwd=PROJECT_ROOT,
         env=environment,
-        check=True,
     )
+    if done.returncode == UNSAFE_EXIT:
+        raise UnsafeError("Máy thiếu bộ nhớ hoặc ổ đĩa, đã dừng để máy không đơ")
+    done.check_returncode()
 
 
 def evaluation_steps(total: int, epochs: float, fraction: float) -> list[int]:

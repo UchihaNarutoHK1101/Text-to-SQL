@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from text2sql.config import NightConfig, ScoringConfig, SftConfig, load_config
+from text2sql.guardrails import UNSAFE_EXIT, UnsafeError
 from text2sql.paths import PROJECT_ROOT
 from text2sql.runs import append_line, read_json, write_json, write_run
 from text2sql.training import loop, night, sft
@@ -189,3 +190,23 @@ def test_night_records_failures_and_goes_on(tmp_path):
     lines = [json.loads(x) for x in (folder / "night.jsonl").open(encoding="utf-8")]
     assert lines[-1]["text"] == "Hết chuỗi"
     assert not (folder / "m1.json").exists()
+
+
+def test_memory_pauses_do_not_use_up_the_attempts(tmp_path):
+    outcomes = iter([UnsafeError("thiếu RAM")] * 5 + [{"ok": True}])
+
+    def work():
+        outcome = next(outcomes)
+        if isinstance(outcome, Exception):
+            raise outcome
+        return outcome
+
+    assert night.Night(tmp_path, lambda _: None).step("s1", work) == {"ok": True}
+
+
+def test_guard_stop_is_told_apart_from_a_crash(monkeypatch):
+    for code, expected in ((UNSAFE_EXIT, UnsafeError), (1, loop.subprocess.CalledProcessError)):
+        done = loop.subprocess.CompletedProcess([], code)
+        monkeypatch.setattr(loop.subprocess, "run", lambda *a, done=done, **k: done)
+        with pytest.raises(expected):
+            loop.run_command(["eval"])

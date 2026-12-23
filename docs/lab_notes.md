@@ -220,3 +220,77 @@ Mọi số ở phase này là của M0 (Qwen2.5-Coder-1.5B-Instruct gốc), gree
 | 0.5B (S1), có mô tả | 8.131 câu | 764 | 36,2% | 33,2 đến 39,4 | 65,8% |
 
 Số gốc của mọi lần chạy nằm trong `reports/runs/`.
+
+### 2026-12-23: 0.5B sai ở đâu trên val (S1, chưa train xong)
+
+- **Thử gì:** chia lỗi của các bản đã chấm theo loại và theo database; với lỗi "no such column", tra xem cột đó có trong schema không.
+- **Ra sao:** xem bảng. Từ bước 509 tới 764 số câu đúng giữ nguyên 332, còn lỗi sai cột tăng từ 274 lên 300. Trong 274 lỗi đó, 134 là cột có thật nhưng gắn nhầm bảng, 131 là cột có thật mà câu SQL thiếu bảng chứa nó, chỉ 9 là tên không có trong schema.
+- **Vì sao:** model nhớ tên cột nhưng chưa nối được cột với đúng bảng. `mondial_geo` chiếm 130 trong 274 lỗi. valid_rate giảm vì hai bản đổi nhiều câu cho nhau (43 câu đang đúng thành sai cột, 44 câu ngược lại) và thêm câu vốn chạy được nhưng sai kết quả nay sai cột. Chưa biết đây là xu hướng hay dao động giữa hai lần chấm.
+
+| Loại (918 câu) | S0 | S1 bước 254 | S1 bước 509 | S1 bước 764 |
+|---|---|---|---|---|
+| Đúng | 126 | 261 | 332 | 332 |
+| Sai cột | 536 | 376 | 274 | 300 |
+| Chạy được, sai kết quả | 124 | 179 | 211 | 196 |
+| Chạy được, kết quả rỗng | 79 | 81 | 85 | 76 |
+| Khác | 53 | 21 | 16 | 14 |
+
+| Database | Số câu | M0 (1.5B gốc) | S0 | S1 bước 509 |
+|---|---|---|---|---|
+| books | 198 | 46,5% | 18,7% | 59,6% |
+| craftbeer | 6 | 50,0% | 16,7% | 16,7% |
+| european_football_1 | 57 | 8,8% | 3,5% | 24,6% |
+| image_and_language | 139 | 40,3% | 18,7% | 37,4% |
+| mondial_geo | 293 | 18,8% | 7,5% | 16,4% |
+| synthea | 185 | 39,5% | 13,0% | 43,8% |
+| trains | 40 | 50,0% | 35,0% | 45,0% |
+
+### 2026-12-23: train ban ngày cùng Chrome, Docker, ChatGPT
+
+- **Thử gì:** chạy tiếp S1 từ bước 773 trong lúc máy đang được dùng.
+- **Ra sao:** chốt an toàn dừng ở bước 863 và 867 vì bộ nhớ cấp phát được còn 2,8 rồi 1,1 GB (mức cần 3,0). Checkpoint đều được lưu.
+- **Vì sao:** Windows tính cả VRAM vào bộ nhớ cấp phát, nên một lượt train cần khoảng 7 GB, cộng Chrome, WSL và ChatGPT là chạm trần. Trước đó mỗi lần dừng bị tính là một lần lỗi, ba lần là bỏ qua S1. Nay dừng an toàn không tính là lỗi, bước đó chờ máy rảnh rồi đi tiếp.
+
+### 2026-12-23: 0.5B train xong (S1)
+
+- **Thử gì:** train 0.5B đủ 3 epoch trên 8.131 câu, chấm val sau mỗi nửa epoch, so từng cặp với S0.
+- **Ra sao:** EX theo mốc: 28,4; 36,2; 36,2; 35,8; 35,8; 35,1%. Giữ bản bước 509 (1 epoch). So với S0 tăng 22,4 điểm (CI 19,3 đến 25,6): 234 câu từ sai thành đúng, 28 câu ngược lại.
+- **Vì sao:** từ sau epoch 1, loss train còn giảm (khoảng 0,18 xuống 0,06) mà EX không tăng, giống dấu hiệu học thuộc tập train. Bản tốt nhất được chọn trên chính val nên 36,2% có thể hơi cao hơn thực tế.
+
+### 2026-12-23: 1.5B train xong (M1)
+
+- **Thử gì:** train 1.5B đủ 3 epoch trên 8.131 câu, cùng cách với S1, chấm val sau mỗi nửa epoch, so từng cặp với M0 ở cùng prompt và cách in schema.
+- **Ra sao:** EX theo mốc: 44,7; 47,4; 48,8; 45,9; 46,5; 47,1%. Giữ bản bước 764 (1,5 epoch): 48,8% (CI 46,0 đến 52,1), valid_rate 85,0%. So với M0 (33,1%) tăng 15,7 điểm (CI 12,5 đến 19,1): 196 câu từ sai thành đúng, 52 câu ngược lại. Dừng một lần vì thiếu bộ nhớ (21:07 đến 21:17), không mất bước nào.
+- **Vì sao:** loss train giảm thành bậc ngay đầu epoch 2 và epoch 3, còn EX thì không tăng nữa, giống dấu hiệu học thuộc. Bước 764 không hơn bước 509 hay 1527 ngoài sai số, chỉ hơn rõ bước 1018. Bản được chọn trên chính val nên 48,8% có thể hơi cao hơn thực tế.
+
+![Điểm val và loss theo số epoch](../reports/figures/sft_phase4.svg)
+
+### 2026-12-23: 1.5B sai ở đâu trên val (M1)
+
+- **Thử gì:** chia 918 câu theo loại lỗi và theo database, cùng cách với S1.
+- **Ra sao:** xem bảng. Trong 132 lỗi sai cột của bản được chọn, 129 là cột có thật trong schema nhưng dùng sai chỗ; 97 lỗi nằm ở `mondial_geo`.
+- **Vì sao:** SFT chữa được phần lớn lỗi sai cột (327 xuống 132). Lỗi còn lại nhiều nhất là SQL chạy được nhưng sai kết quả, tăng từ 173 lên 245, vì nhiều câu trước bị lỗi nay chạy được mà vẫn sai nghĩa. Bước tự sửa lỗi ở Phase 5 chỉ thấy được lỗi có thông báo và kết quả rỗng.
+
+| Loại (918 câu) | M0 | M1 bước 254 | M1 bước 509 | M1 bước 764 | M1 bước 1018 | M1 bước 1527 |
+|---|---|---|---|---|---|---|
+| Đúng | 304 | 410 | 435 | 448 | 421 | 432 |
+| Sai cột | 327 | 135 | 117 | 132 | 163 | 158 |
+| Chạy được, sai kết quả | 173 | 275 | 273 | 245 | 260 | 247 |
+| Chạy được, kết quả rỗng | 64 | 87 | 85 | 87 | 66 | 72 |
+| Khác | 50 | 11 | 8 | 6 | 8 | 9 |
+
+| Database | Số câu | M0 | M1 bước 764 |
+|---|---|---|---|
+| books | 198 | 46,5% | 75,8% |
+| craftbeer | 6 | 50,0% | 0,0% |
+| european_football_1 | 57 | 8,8% | 50,9% |
+| image_and_language | 139 | 40,3% | 65,5% |
+| mondial_geo | 293 | 18,8% | 22,9% |
+| synthea | 185 | 39,5% | 46,5% |
+| trains | 40 | 50,0% | 62,5% |
+
+### 2026-12-23: tải lại bản M1 đã lưu và chấm lại
+
+- **Thử gì:** nạp adapter trong `m1-train/best` ở tiến trình mới (`configs/eval/m1.yaml`), chấm lại 918 câu val.
+- **Ra sao:** SQL giống hệt 918/918 câu, EX vẫn 48,8%.
+- **Vì sao:** sinh kiểu greedy, cùng lô và cùng kiểu số nên kết quả lặp lại được. Bản S1 chưa chấm lại.
