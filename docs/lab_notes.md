@@ -294,3 +294,36 @@ Số gốc của mọi lần chạy nằm trong `reports/runs/`.
 - **Thử gì:** nạp adapter trong `m1-train/best` ở tiến trình mới (`configs/eval/m1.yaml`), chấm lại 918 câu val.
 - **Ra sao:** SQL giống hệt 918/918 câu, EX vẫn 48,8%.
 - **Vì sao:** sinh kiểu greedy, cùng lô và cùng kiểu số nên kết quả lặp lại được. Bản S1 chưa chấm lại.
+
+### Setting thật của S1 và M1
+
+Lấy từ `config.yaml` trong thư mục train, `training/sft.py`, `configs/eval/` và `configs/safety.yaml`. PLAN mục 7.3 vẫn ghi bản đầu (r=16, alpha=32, 2 epoch, nf4, val 200 câu); chỗ khác nhau nằm ở mục 5 của [kế hoạch SFT](sft_plan.md).
+
+| Nhóm | Setting | S1 (0.5B) | M1 (1.5B) |
+|---|---|---|---|
+| Model | Bản gốc | Qwen2.5-Coder-0.5B-Instruct | Qwen2.5-Coder-1.5B-Instruct |
+| | Kiểu số | bf16, không nén | như S1 |
+| LoRA | r / alpha / dropout | 64 / 128 / 0,05 | như S1 |
+| | Lớp áp dụng | `all-linear` | như S1 |
+| Tối ưu | Optimizer | AdamW (`adamw_torch_fused`), weight decay 0,01 | như S1 |
+| | Learning rate | 1e-4, warmup 5% số bước, rồi giảm theo cosine | như S1 |
+| | Cắt gradient | 1,0 | như S1 |
+| | Batch | 1, cộng dồn 16 | như S1 |
+| | Số vòng, số bước | 3 epoch, 1.527 bước, chạy hết | như S1 |
+| | Seed | 42 | như S1 |
+| Dữ liệu | Số mẫu | 8.131 | như S1 |
+| | Độ dài tối đa | 3.072 token, không ghép mẫu, không đệm | như S1 |
+| | Schema | tên, kiểu, khóa, mô tả; không có giá trị mẫu; tối đa 2.200 token | như S1 |
+| | Prompt | `prompts/generate_v2.md` | như S1 |
+| | Loss | chỉ tính trên token của câu trả lời | như S1 |
+| Tiết kiệm VRAM | Gradient checkpointing | cách một lớp | mọi lớp |
+| Chọn bản | Chấm | EX trên 918 câu val, mỗi nửa epoch | như S1 |
+| | Dừng sớm | hai lần chấm liên tiếp đều giảm | như S1 |
+| | Bản được giữ | bước 509 (1 epoch) | bước 764 (1,5 epoch) |
+| Sinh SQL khi chấm | Cách sinh | greedy, repetition penalty 1,0, tối đa 512 token, dừng khi viết xong khối SQL | như S1 |
+| | Lô | 64 câu, tối đa 40.000 token | 48 câu, tối đa 40.000 token |
+| | Giới hạn mỗi câu SQL | 30 giây | như S1 |
+| An toàn | Trần VRAM | 7 GB | như S1 |
+| | Lưu rồi tạm dừng khi | RAM dưới 1,5 GB hoặc bộ nhớ cấp phát dưới 3 GB, ba lần đo liền, cách nhau 10 giây | như S1 |
+
+Phiên bản: Python 3.12.12, torch 2.16.0+cu132, transformers 5.27.1, trl 1.20.0, peft 0.22.0. Danh sách đầy đủ ở `requirements-lock.txt`.
