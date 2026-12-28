@@ -20,6 +20,19 @@ def build_messages(
     return [{"role": "user", "content": content}]
 
 
+def build_repair_messages(
+    schema_text: str, evidence: str, question: str, sql: str, feedback: str, template: str
+) -> list[dict[str, str]]:
+    content = _template(template).format(
+        schema=schema_text,
+        evidence=evidence or "None",
+        question=question,
+        sql=sql,
+        feedback=feedback,
+    )
+    return [{"role": "user", "content": content}]
+
+
 def format_answer(sql: str) -> str:
     return f"```sql\n{sql}\n```"
 

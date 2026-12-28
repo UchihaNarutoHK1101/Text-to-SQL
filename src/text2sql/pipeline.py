@@ -31,18 +31,15 @@ def load_questions(space: Workspace, split: str) -> list[dict]:
     return [{field: row[field] for field in QUESTION_FIELDS} for row in rows]
 
 
-def build_prompts(
+def fit_schemas(
     questions: list[dict],
     space: Workspace,
     data: DataConfig,
     config: RunConfig | SftConfig,
     tokens: TokenCounter,
-) -> list[tuple[dict, list[dict[str, str]], int]]:
-    """Trả (câu hỏi, messages, số token prompt), xếp từ dài tới ngắn.
-
-    Dài trước để nếu thiếu VRAM thì biết ngay ở lô đầu.
-    """
-    counter, schemas, prompts = line_counter(tokens.text), {}, []
+) -> list[str]:
+    """Phần schema đã rút gọn của từng câu hỏi, cùng thứ tự với `questions`."""
+    counter, schemas, texts = line_counter(tokens.text), {}, []
     for question in questions:
         db_id = question["db_id"]
         if db_id not in schemas:
@@ -59,9 +56,25 @@ def build_prompts(
             counter,
             data.schemas.short_description_chars,
         )
-        messages = build_messages(
-            fitted.text, question["evidence"], question["question"], config.prompt
-        )
+        texts.append(fitted.text)
+    return texts
+
+
+def build_prompts(
+    questions: list[dict],
+    space: Workspace,
+    data: DataConfig,
+    config: RunConfig | SftConfig,
+    tokens: TokenCounter,
+) -> list[tuple[dict, list[dict[str, str]], int]]:
+    """Trả (câu hỏi, messages, số token prompt), xếp từ dài tới ngắn.
+
+    Dài trước để nếu thiếu VRAM thì biết ngay ở lô đầu.
+    """
+    prompts = []
+    texts = fit_schemas(questions, space, data, config, tokens)
+    for question, text in zip(questions, texts, strict=True):
+        messages = build_messages(text, question["evidence"], question["question"], config.prompt)
         prompts.append((question, messages, tokens.prompt(messages)))
     return sorted(prompts, key=lambda p: (-p[2], p[0]["id"]))
 

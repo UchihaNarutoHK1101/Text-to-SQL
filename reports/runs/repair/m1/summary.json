@@ -1,0 +1,49 @@
+{
+  "split": "val",
+  "questions": 918,
+  "ex": 0.4912854030501089,
+  "ex_ci95": [
+    0.46187363834422657,
+    0.5228758169934641
+  ],
+  "ex_database_mean": 0.4644905995506528,
+  "valid_rate": 0.8594771241830066,
+  "silent_error_rate": 0.3681917211328976,
+  "status": {
+    "ok": 689,
+    "empty": 100,
+    "error": 128,
+    "timeout": 1
+  },
+  "by_database": {
+    "books": {
+      "questions": 198,
+      "ex": 0.7626262626262627
+    },
+    "craftbeer": {
+      "questions": 6,
+      "ex": 0.0
+    },
+    "european_football_1": {
+      "questions": 57,
+      "ex": 0.5087719298245614
+    },
+    "image_and_language": {
+      "questions": 139,
+      "ex": 0.6546762589928058
+    },
+    "mondial_geo": {
+      "questions": 293,
+      "ex": 0.2354948805460751
+    },
+    "synthea": {
+      "questions": 185,
+      "ex": 0.4648648648648649
+    },
+    "trains": {
+      "questions": 40,
+      "ex": 0.625
+    }
+  },
+  "broken_gold": []
+}

@@ -33,6 +33,8 @@ Tỉ lệ câu có kết quả giống đáp án, đo trên 918 câu hỏi thu�
 
 Đây là điểm trên tập val, cũng là tập dùng để chọn bản tốt nhất, nên có thể hơi cao hơn thực tế. **Tập test chưa chạy.** Model còn yếu ở database địa lý `mondial_geo`, chỉ đúng 22,9%.
 
+Thêm vòng tự sửa lỗi, tức là SQL chạy lỗi thì đưa lời báo lỗi lại cho model viết lại, tối đa 3 lần viết: bản 1.5B gốc tăng từ 33,1% lên 35,9%. Bản đã train chỉ từ 48,8% lên 49,1%, chưa đủ để nói là có tăng, nên vòng này để tắt.
+
 ## Cách hoạt động
 
 1. Đọc tên bảng, cột, khóa và mô tả cột của database, rút gọn nếu quá dài.
@@ -62,6 +64,9 @@ text2sql data prepare --split train
 text2sql run --config configs/eval/m0_b_descriptions_v2.yaml --split val
 text2sql eval --run runs/<thư mục vừa tạo>
 
+# Cho model sửa các SQL chạy lỗi trong lần chạy trên
+text2sql repair --run runs/<thư mục vừa tạo>
+
 # Train 1.5B, mất khoảng 6 tiếng rưỡi trên RTX 4060 Laptop
 text2sql train sft --config configs/sft_1.5b.yaml
 ```
@@ -70,6 +75,6 @@ Kiểm tra code bằng `pytest` và `ruff check .`. Thêm `--help` sau lệnh b�
 
 ## Tình trạng
 
-Đã xong phần dữ liệu, bộ chấm điểm và train hai model. Chưa có giao diện để gõ câu hỏi. Còn lại: cho model tự sửa SQL lỗi, thử học tăng cường, chấm trên tập test, thử câu hỏi tiếng Việt và làm bản demo.
+Đã xong phần dữ liệu, bộ chấm điểm, train hai model và vòng tự sửa SQL lỗi. Chưa có giao diện để gõ câu hỏi. Còn lại: thử học tăng cường, chấm trên tập test, thử câu hỏi tiếng Việt và làm bản demo.
 
 Xem kỹ hơn: [ghi chép thí nghiệm](docs/lab_notes.md), [cách train và lý do chọn](docs/sft_plan.md), [kế hoạch đầy đủ](PLAN.md).

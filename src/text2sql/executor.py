@@ -14,6 +14,7 @@ ALLOWED = {
     sqlite3.SQLITE_RECURSIVE,
 }
 FETCH_SIZE = 10_000
+TOO_MANY_ROWS = "Kết quả quá"
 
 
 def connect_read_only(db_path: Path) -> sqlite3.Connection:
@@ -67,7 +68,7 @@ def run_sql(
             if time.monotonic() > deadline:
                 return result("timeout", error=f"Quá {timeout_s:g} giây")
             if len(rows) > row_limit:
-                return result("error", error=f"Kết quả quá {row_limit} dòng")
+                return result("error", error=f"{TOO_MANY_ROWS} {row_limit} dòng")
         return result("ok" if rows else "empty", rows)
     except (sqlite3.Error, sqlite3.Warning, OverflowError, MemoryError) as error:
         if denied:

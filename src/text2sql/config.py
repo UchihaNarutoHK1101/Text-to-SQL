@@ -160,6 +160,12 @@ class NightConfig(StrictModel):
     large_base_runs: list[str]  # Run M0 đã chấm, cùng thứ tự với schema_trials
 
 
+class RepairConfig(StrictModel):
+    name: str
+    prompt: str
+    max_attempts: int  # Tính cả lần viết đầu
+
+
 class ScoringConfig(StrictModel):
     name: str
     timeout_s: float

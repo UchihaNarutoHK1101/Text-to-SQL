@@ -1,0 +1,18 @@
+name: repair
+prompt: repair
+max_attempts: 3
+run:
+  name: m1
+  model: Qwen/Qwen2.5-Coder-1.5B-Instruct
+  adapter: runs/20261223_night/m1-train/best
+  precision: bf16
+  batch_size: 48
+  batch_tokens: 40000
+  max_new_tokens: 512
+  do_sample: false
+  repetition_penalty: 1.0
+  stop_after_sql: true
+  prompt: generate_v2
+  schema_format:
+    descriptions: true
+    examples: false

@@ -1,0 +1,16 @@
+{
+  "name": "m1_repair_val",
+  "git_commit": "03b69e111f79c52719592fa13cd5d38ccb99b5db",
+  "split": "val",
+  "source": "runs\\20261223-222949_m1_val",
+  "limit": null,
+  "seconds": 29.3,
+  "model": "Qwen/Qwen2.5-Coder-1.5B-Instruct",
+  "model_revision": "2e1fd397ee46e1388853d2af2c993145b0f1098a",
+  "adapter": "runs/20261223_night/m1-train/best",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "torch": "2.16.0+cu132",
+  "transformers": "5.27.1",
+  "peak_vram_mb": 5962,
+  "peak_vram_reserved_mb": 6632
+}

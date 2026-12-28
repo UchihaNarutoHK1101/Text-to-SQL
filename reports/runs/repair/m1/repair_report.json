@@ -1,0 +1,72 @@
+{
+  "questions": 918,
+  "tried": 138,
+  "repair_gain": 3,
+  "repair_harm": 0,
+  "gain_rate": 0.0032679738562091504,
+  "harm_rate": 0.0,
+  "outcome": {
+    "still broken": 129,
+    "runs but wrong": 6,
+    "fixed": 3
+  },
+  "repeated_same_sql": 129,
+  "extra_seconds_per_tried_question": 0.9637681159420289,
+  "by_first_error": {
+    "no such column": {
+      "still broken": 125,
+      "runs but wrong": 5,
+      "fixed": 2
+    },
+    "other error": {
+      "still broken": 1
+    },
+    "blocked": {
+      "runs but wrong": 1
+    },
+    "no such table": {
+      "still broken": 2
+    },
+    "no such function": {
+      "fixed": 1
+    },
+    "timeout": {
+      "still broken": 1
+    }
+  },
+  "by_attempts_used": {
+    "3": {
+      "still broken": 15,
+      "runs but wrong": 1
+    },
+    "2": {
+      "still broken": 114,
+      "fixed": 3,
+      "runs but wrong": 5
+    }
+  },
+  "by_database": {
+    "trains": {
+      "still broken": 2
+    },
+    "synthea": {
+      "still broken": 7,
+      "runs but wrong": 1
+    },
+    "european_football_1": {
+      "still broken": 1
+    },
+    "books": {
+      "still broken": 19,
+      "fixed": 1
+    },
+    "image_and_language": {
+      "still broken": 9
+    },
+    "mondial_geo": {
+      "still broken": 91,
+      "runs but wrong": 5,
+      "fixed": 2
+    }
+  }
+}

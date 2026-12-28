@@ -327,3 +327,20 @@ Lấy từ `config.yaml` trong thư mục train, `training/sft.py`, `configs/eva
 | | Lưu rồi tạm dừng khi | RAM dưới 1,5 GB hoặc bộ nhớ cấp phát dưới 3 GB, ba lần đo liền, cách nhau 10 giây | như S1 |
 
 Phiên bản: Python 3.12.12, torch 2.16.0+cu132, transformers 5.27.1, trl 1.20.0, peft 0.22.0. Danh sách đầy đủ ở `requirements-lock.txt`.
+
+## Phase 5: tự sửa lỗi, 25/12/2026
+
+`text2sql repair` chạy lại lần viết đầu đã lưu, SQL nào bị chặn, lỗi hoặc quá 30 giây thì đưa câu cũ và lời báo lỗi lại cho model (`prompts/repair.md`), tối đa 3 lần viết tính cả lần đầu. Model lặp lại đúng câu cũ thì dừng. Vòng này không đọc đáp án. Chỉ thử một bản prompt, đúng bản trong PLAN, không chỉnh theo val.
+
+| Model (1.5B, 918 câu val) | Câu bị lỗi | EX trước | EX sau | Chênh lệch, 95% CI | Cứu được | Làm hỏng |
+|---|---|---|---|---|---|---|
+| M0+R, bản gốc | 377 | 33,1% | 35,9% (32,9 đến 39,2) | +2,8 điểm (1,9 đến 3,9) | 26 | 0 |
+| M1+R, sau SFT | 138 | 48,8% | 49,1% (46,2 đến 52,3) | +0,3 điểm (0,0 đến 0,8) | 3 | 0 |
+
+- **Thử gì:** cho M0 và M1 (bước 764) tự sửa SQL chạy lỗi trên val, dùng lại lần viết đầu đã chấm.
+- **Ra sao:** M0 tăng rõ, M1 gần như không: cứu 3 câu, khoảng tin cậy chạm 0. Làm hỏng bằng 0 là do cách làm, vì chỉ sửa câu đã lỗi, mà câu lỗi thì chắc chắn đang sai. Cái giá thật là lỗi nhìn thấy được biến thành kết quả sai không báo: 35 câu ở M0, 6 câu ở M1. Mất thêm khoảng 1 giây cho mỗi câu phải sửa.
+- **Vì sao:** M1 chép lại y nguyên câu SQL cũ ở lần sửa đầu trong 114/138 câu (M0: 234/377). Khả năng cao vì SFT chỉ dạy viết một lượt từ prompt sinh SQL, không có mẫu sửa lỗi; chưa làm thí nghiệm để chứng minh. Ở `mondial_geo` 98 câu bị lỗi, chỉ cứu được 2.
+
+**Quyết định đề xuất:** tắt với M1, vẫn báo M1+R trong bảng cuối như PLAN yêu cầu.
+
+M1 bị chốt an toàn dừng hai lần khi bộ nhớ cấp phát còn dưới 3 GB, chạy tiếp từ `attempts.jsonl`, không mất câu nào. Báo cáo ở `reports/runs/repair/`.

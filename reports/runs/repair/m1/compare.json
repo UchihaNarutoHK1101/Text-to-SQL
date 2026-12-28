@@ -1,0 +1,22 @@
+{
+  "questions": 918,
+  "ex_first": 0.4880174291938998,
+  "ex_second": 0.4912854030501089,
+  "difference": 0.0032679738562091504,
+  "difference_ci95": [
+    0.0,
+    0.007625272331154684
+  ],
+  "significant": false,
+  "only_first_correct": 0,
+  "only_second_correct": 3,
+  "difference_by_database": {
+    "books": 0.005050505050505051,
+    "craftbeer": 0.0,
+    "european_football_1": 0.0,
+    "image_and_language": 0.0,
+    "mondial_geo": 0.006825938566552901,
+    "synthea": 0.0,
+    "trains": 0.0
+  }
+}

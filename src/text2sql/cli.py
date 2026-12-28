@@ -7,10 +7,12 @@ from typing import Annotated
 
 import typer
 
+from text2sql import repair
 from text2sql.config import (
     DataConfig,
     ModelCheckConfig,
     NightConfig,
+    RepairConfig,
     RunConfig,
     ScoringConfig,
     SftConfig,
@@ -245,6 +247,40 @@ def eval_run(
 ) -> None:
     """Chấm một lần chạy, ghi eval.jsonl và summary.json."""
     print_json(evaluate_run(run, workspace(), load_config(config, ScoringConfig)))
+
+
+@app.command("repair")
+def repair_run(
+    run: Annotated[Path, typer.Option(help="Run đã có lần viết đầu.")],
+    config: Annotated[Path, typer.Option(help="File YAML.")] = CONFIGS / "repair.yaml",
+    folder: Annotated[Path | None, typer.Option(help="Thư mục sửa lỗi bị ngắt, chạy tiếp.")] = None,
+    limit: Annotated[int | None, typer.Option(help="Chỉ sửa từng này câu, để đo thử.")] = None,
+) -> None:
+    """Cho model viết lại các SQL chạy lỗi, ghi thành một run mới. Không đọc đáp án."""
+    from text2sql.inference.local import LocalGenerator
+
+    settings = load_config(run / "config.yaml", RunConfig)
+    result = repair.repair_run(
+        run,
+        folder,
+        PROJECT_ROOT / "runs",
+        load_config(config, RepairConfig),
+        settings,
+        load_config(SCORING, ScoringConfig),
+        load_config(CONFIGS / "data.yaml", DataConfig),
+        workspace(),
+        load_token_counter(settings.model),
+        lambda: LocalGenerator(settings),
+        typer.echo,
+        limit,
+    )
+    typer.echo(f"Ghi vào {result}")
+
+
+@app.command("repair-report")
+def repair_report(run: Annotated[Path, typer.Option(help="Run sửa lỗi đã chấm.")]) -> None:
+    """Cứu được bao nhiêu câu, làm hỏng bao nhiêu, theo loại lỗi, lần thử và database."""
+    print_json(repair.repair_report(run))
 
 
 @app.command()
