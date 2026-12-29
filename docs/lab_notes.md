@@ -344,3 +344,41 @@ Phiên bản: Python 3.12.12, torch 2.16.0+cu132, transformers 5.27.1, trl 1.20.
 **Quyết định đề xuất:** tắt với M1, vẫn báo M1+R trong bảng cuối như PLAN yêu cầu.
 
 M1 bị chốt an toàn dừng hai lần khi bộ nhớ cấp phát còn dưới 3 GB, chạy tiếp từ `attempts.jsonl`, không mất câu nào. Báo cáo ở `reports/runs/repair/`.
+
+## Phase 6: học tăng cường (GRPO) trên 0.5B
+
+### 2026-12-28: chạy thử, chưa train chính
+
+- **Thử gì:** cho S1 (0.5B, bước 509) viết thử 96 câu của tập train, mỗi câu 8 lần ở nhiệt độ 1,0, rồi chạy 15 bước GRPO (4 câu hỏi x 4 bản viết mỗi bước) và thử lưu ở bước 3, chạy tiếp tới bước 6.
+- **Ra sao:** 60/96 câu vừa sức (31 câu luôn sai, 5 câu luôn đúng). Khoảng 18,5 giây mỗi bước. Điểm thưởng từng bước 0,25 đến 0,81, chưa nói lên xu hướng vì mỗi bước là câu hỏi khác nhau. Lưu và chạy tiếp được. Chưa chấm trên val.
+- **Vì sao:** hai lần thử đầu bị chốt an toàn dừng ở bước 4 vì PyTorch giữ 7 GB VRAM dù chỉ cần 5,6 GB, mà Windows tính cả phần giữ thừa vào bộ nhớ cấp phát. Giảm lô từ 4 xuống 2 câu và trả phần thừa sau mỗi lượt thì VRAM giữ còn 5,9 GB.
+
+Luật thêm so với PLAN: SQL chỉ in hằng số được 0 điểm, kể cả khi trùng đáp án.
+
+### 2026-12-28: train chính, dừng sớm ở bước 200
+
+S1 trước GRPO đúng 36,2% trên 918 câu val, SQL chạy được 68,4%. Chênh lệch dưới đây so từng câu với S1.
+
+| Bước | EX | Chênh lệch, 95% CI | Sai thành đúng | Đúng thành sai | SQL chạy được |
+|---|---|---|---|---|---|
+| 50 | 34,4% | -1,7 điểm (-4,0 đến +0,7) | 54 | 70 | 69,5% |
+| 100 | 35,8% | -0,3 điểm (-2,7 đến +2,0) | 64 | 67 | 71,9% |
+| 150 | 34,6% | -1,5 điểm (-4,1 đến +1,1) | 71 | 85 | 69,4% |
+| 200 | 33,0% | -3,2 điểm (-5,8 đến -0,7) | 63 | 92 | 70,0% |
+
+Điểm thưởng lúc train, cạnh điểm của S1 trên chính các câu đó lúc chọn câu:
+
+| Bước | S1 | Lúc train | Câu có 4 bản viết cùng điểm | Entropy |
+|---|---|---|---|---|
+| 1 đến 50 | 0,45 | 0,52 | 33% | 0,124 |
+| 51 đến 100 | 0,44 | 0,61 | 47% | 0,057 |
+| 101 đến 150 | 0,44 | 0,63 | 56% | 0,054 |
+| 151 đến 200 | 0,42 | 0,56 | 59% | 0,040 |
+
+- **Thử gì:** chọn 1.000 câu vừa sức từ 1.683 câu train (515 câu luôn sai, 75 câu luôn đúng), rồi chạy GRPO từ S1 bước 509, 4 câu hỏi x 4 bản viết mỗi bước, learning rate 2e-5, định chạy 250 bước.
+- **Ra sao:** không có lợi. Bản tốt nhất (bước 100) ngang S1, bản bước 200 kém S1 rõ. Val giảm hai lần liền nên dừng sớm. Lỗi "không có cột" giảm từ 274 xuống 247 câu ở bước 100, nhưng số câu chạy được mà sai kết quả tăng từ 32,2% lên 36,1%. Đọc 40 mẫu: không thấy lách luật, có vài câu được điểm nhờ trùng kết quả may mắn (hỏi sản phẩm trên 10 đánh giá, SQL không hề đếm đánh giá mà vẫn đúng).
+- **Vì sao:** model giỏi lên trên database của tập train nhưng không mang sang database lạ. Ở `books`, câu bị lỗi tăng từ 53 lên 72, trong đó 8 câu gọi bảng `language` không tồn tại (S1: 0 câu); bảng này có trong `movie_3`, database chiếm 194/1.000 câu của tập chọn. Tập chọn chỉ có 12 database. Càng về sau model càng viết giống nhau nên nhiều câu không còn tín hiệu học. Đây là suy đoán từ số liệu, chưa có thí nghiệm để chứng minh.
+
+**Quyết định đề xuất:** giữ S1 làm bản 0.5B chính, vẫn báo S2 (bước 100) trong bảng cuối. Đây là cấu hình GRPO đầu tiên, PLAN cho thử tối đa hai.
+
+Bộ nhớ đo được: train giữ cao nhất 9,5 GB bộ nhớ cấp phát, chấm val 5,5 GB. Chốt an toàn dừng một lần ở bước chọn câu, chạy tiếp không mất gì. Báo cáo ở `reports/runs/grpo/`.

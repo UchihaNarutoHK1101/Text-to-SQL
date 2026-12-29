@@ -1,0 +1,41 @@
+# S2: học tăng cường trên bản 0.5B đã SFT (S1, bước 509)
+name: grpo_0.5b
+seed: 42
+model: Qwen/Qwen2.5-Coder-0.5B-Instruct
+adapter: runs/20261223_night/s1-train/best
+prompt: generate_v2
+schema_format:
+  descriptions: true
+  examples: false
+reward:
+  timeout_s: 5.0
+  row_limit: 100000
+  workers: 4
+pool:
+  max_gold_rows: 10000
+  max_gold_seconds: 2.5   # Nửa timeout, để SQL đúng không bị phạt vì chậm
+  samples: 8
+  min_correct: 1
+  max_correct: 7
+  max_questions: 1000
+  batch_size: 32
+  batch_tokens: 40000
+train:
+  steps: 250
+  prompts_per_step: 4
+  generations: 4
+  per_device_batch_size: 2   # Lô 4 câu chạm trần 7 GB VRAM
+  max_new_tokens: 300
+  temperature: 1.0
+  learning_rate: 2.0e-5
+  warmup_steps: 10
+  max_grad_norm: 1.0
+  checkpoint_every_n_layers: 1
+  save_steps: 25
+select:
+  split: val
+  every_steps: 50
+  stop_after_drops: 2
+  batch_size: 64
+  batch_tokens: 40000
+  max_new_tokens: 512

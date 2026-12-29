@@ -35,6 +35,20 @@ Tỉ lệ câu có kết quả giống đáp án, đo trên 918 câu hỏi thu�
 
 Thêm vòng tự sửa lỗi, tức là SQL chạy lỗi thì đưa lời báo lỗi lại cho model viết lại, tối đa 3 lần viết: bản 1.5B gốc tăng từ 33,1% lên 35,9%. Bản đã train chỉ từ 48,8% lên 49,1%, chưa đủ để nói là có tăng, nên vòng này để tắt.
 
+### Học tăng cường (GRPO) trên bản 0.5B: chưa giúp tăng điểm
+
+Từ bản 0.5B đã train, cho model viết 4 câu SQL cho mỗi câu hỏi, chạy thử trên database của tập train rồi thưởng theo kết quả: đúng hết được 1 điểm, đúng một phần được tối đa 0,2. Đo trên cùng 918 câu val, chênh lệch so từng câu với bản trước GRPO:
+
+| Bước | Đúng | Chênh lệch, khoảng tin cậy 95% |
+|---|---|---|
+| Trước GRPO | **36,2%** | |
+| 50 | 34,4% | -1,7 điểm (-4,0 đến +0,7) |
+| 100 | 35,8% | -0,3 điểm (-2,7 đến +2,0) |
+| 150 | 34,6% | -1,5 điểm (-4,1 đến +1,1) |
+| 200 | 33,0% | -3,2 điểm (-5,8 đến -0,7) |
+
+Điểm val giảm hai lần liền nên dừng sớm ở bước 200 trên 250. Bản tốt nhất (bước 100) không hơn bản trước GRPO, nên dự án vẫn dùng bản trước GRPO. Đây mới là một cấu hình, chạy một lần. Phân tích ở [ghi chép thí nghiệm](docs/lab_notes.md), số liệu gốc ở [reports/runs/grpo](reports/runs/grpo).
+
 ## Cách hoạt động
 
 1. Đọc tên bảng, cột, khóa và mô tả cột của database, rút gọn nếu quá dài.
@@ -69,12 +83,16 @@ text2sql repair --run runs/<thư mục vừa tạo>
 
 # Train 1.5B, mất khoảng 6 tiếng rưỡi trên RTX 4060 Laptop
 text2sql train sft --config configs/sft_1.5b.yaml
+
+# Học tăng cường trên bản 0.5B đã train. Sửa dòng adapter trong config cho đúng thư mục của bạn
+text2sql train grpo-pool --config configs/grpo_0.5b.yaml --folder runs/grpo/pool
+text2sql train grpo --config configs/grpo_0.5b.yaml --pool runs/grpo/pool --folder runs/grpo/train
 ```
 
 Kiểm tra code bằng `pytest` và `ruff check .`. Thêm `--help` sau lệnh bất kỳ để xem cách dùng.
 
 ## Tình trạng
 
-Đã xong phần dữ liệu, bộ chấm điểm, train hai model và vòng tự sửa SQL lỗi. Chưa có giao diện để gõ câu hỏi. Còn lại: thử học tăng cường, chấm trên tập test, thử câu hỏi tiếng Việt và làm bản demo.
+Đã xong phần dữ liệu, bộ chấm điểm, train hai model, vòng tự sửa SQL lỗi và một lần thử học tăng cường (không tăng điểm). Chưa có giao diện để gõ câu hỏi. Còn lại: chấm trên tập test, thử câu hỏi tiếng Việt và làm bản demo.
 
 Xem kỹ hơn: [ghi chép thí nghiệm](docs/lab_notes.md), [cách train và lý do chọn](docs/sft_plan.md), [kế hoạch đầy đủ](PLAN.md).

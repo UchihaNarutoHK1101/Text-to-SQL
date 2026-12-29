@@ -1,0 +1,6 @@
+{
+  "name": "grpo_0.5b",
+  "git_commit": "68e433c01d6168ec88a7da36fc8fbda31439a6a5",
+  "split": "train",
+  "pool": "runs\\20261228_grpo\\pool"
+}

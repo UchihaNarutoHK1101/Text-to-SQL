@@ -10,6 +10,7 @@ import typer
 from text2sql import repair
 from text2sql.config import (
     DataConfig,
+    GrpoConfig,
     ModelCheckConfig,
     NightConfig,
     RepairConfig,
@@ -227,6 +228,54 @@ def train_overfit(config: SftConfigPath, count: int = 20, steps: int = 60) -> No
     from text2sql.training.sft import overfit
 
     print_json(overfit(load_config(config, SftConfig), count, steps))
+
+
+GrpoConfigPath = Annotated[Path, typer.Option("--config", help="File configs/grpo_*.yaml.")]
+
+
+@train_app.command("grpo-pool")
+def train_grpo_pool(
+    config: GrpoConfigPath,
+    folder: Annotated[Path, typer.Option(help="Chạy lại cùng thư mục để đi tiếp.")],
+    limit: Annotated[int | None, typer.Option(help="Chỉ thử từng này câu.")] = None,
+) -> None:
+    """Cho model viết thử mỗi câu nhiều lần, giữ câu lúc đúng lúc sai."""
+    from text2sql.training.grpo import build_pool
+
+    print_json(build_pool(load_config(config, GrpoConfig), folder, limit, typer.echo))
+
+
+@train_app.command("grpo")
+def train_grpo(
+    config: GrpoConfigPath,
+    pool: Annotated[Path, typer.Option(help="Thư mục của grpo-pool.")],
+    folder: Annotated[Path, typer.Option(help="Chạy lại cùng thư mục để đi tiếp.")],
+) -> None:
+    """Học tăng cường, chấm val định kỳ, giữ bản có EX cao nhất ở <folder>/best."""
+    from text2sql.training.grpo import train_and_select
+
+    print_json(train_and_select(load_config(config, GrpoConfig), pool, folder, typer.echo))
+
+
+@train_app.command("grpo-segment", hidden=True)
+def train_grpo_segment(folder: Path, until: int) -> None:
+    """Train tiếp tới đúng bước `until` rồi thoát, để trả VRAM cho lúc chấm."""
+    from text2sql.training.grpo import train_until
+
+    train_until(load_config(folder / "config.yaml", GrpoConfig), folder, until, typer.echo)
+
+
+@train_app.command("grpo-probe")
+def train_grpo_probe(
+    config: GrpoConfigPath,
+    pool: Annotated[Path, typer.Option(help="Thư mục của grpo-pool.")],
+    folder: Annotated[Path, typer.Option(help="Nơi ghi các câu model viết.")],
+    steps: int = 15,
+) -> None:
+    """Chạy vài bước để đo thời gian, VRAM và điểm thưởng. Không lưu model."""
+    from text2sql.training.grpo import probe
+
+    print_json(probe(load_config(config, GrpoConfig), pool, folder, steps, typer.echo))
 
 
 @train_app.command("night")

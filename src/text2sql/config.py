@@ -135,6 +135,61 @@ class SftConfig(StrictModel):
     select: SelectSettings
 
 
+class RewardConfig(StrictModel):
+    timeout_s: float
+    row_limit: int  # Kết quả dài hơn thì coi là lỗi, để không hết RAM
+    workers: int
+
+
+class PoolSettings(StrictModel):
+    """Chọn câu vừa sức từ các database dành cho GRPO, đều thuộc tập train."""
+
+    max_gold_rows: int
+    max_gold_seconds: float
+    samples: int  # Số lần model gốc viết thử mỗi câu
+    min_correct: int
+    max_correct: int
+    max_questions: int
+    batch_size: int
+    batch_tokens: int
+
+
+class GrpoTrainSettings(StrictModel):
+    steps: int
+    prompts_per_step: int
+    generations: int  # Số câu SQL viết thử cho mỗi câu hỏi
+    per_device_batch_size: int
+    max_new_tokens: int
+    temperature: float
+    learning_rate: float
+    warmup_steps: int
+    max_grad_norm: float
+    checkpoint_every_n_layers: int
+    save_steps: int
+
+
+class GrpoSelectSettings(StrictModel):
+    split: Literal["val", "smoke"]
+    every_steps: int
+    stop_after_drops: int
+    batch_size: int
+    batch_tokens: int
+    max_new_tokens: int
+
+
+class GrpoConfig(StrictModel):
+    name: str
+    seed: int
+    model: str
+    adapter: str  # Bản SFT để học tiếp
+    prompt: str
+    schema_format: SchemaFormat
+    reward: RewardConfig
+    pool: PoolSettings
+    train: GrpoTrainSettings
+    select: GrpoSelectSettings
+
+
 class SafetyConfig(StrictModel):
     vram_cap_gb: float
     start_vram_gb: float
